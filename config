@@ -1,0 +1,168 @@
+Perfect bro 👌 — you’re absolutely on the right track! Those screenshots show that you’re already **visualizing metrics** like:
+
+* `big_ben_event_scheduled_total` (Scheduled Events)
+* `big_ben_event_processed_total` (Processed Events)
+* `big_ben_event_scheduled_failure_total` (Failures)
+* `big_ben_response_time_seconds_*` (API latency, response counts, etc.)
+
+Let’s go step-by-step so you can **recreate this entire dashboard** in Grafana, clean and structured, like a pro 🚀
+
+---
+
+## 🧩 STEP 1: Make Sure Prometheus is Connected
+
+In Grafana:
+**⚙️ → Data Sources → Prometheus → Save & Test**
+✅ Should show “Data source is working”.
+
+---
+
+## 📊 STEP 2: Create New Dashboard
+
+Go to:
+**Dashboards → + New → New Dashboard → Add a panel**
+
+Now you’ll create panels for each section.
+
+---
+
+## 🧱 PANEL 1 — “API Metrics (Total requests, Status codes, Response time)”
+
+**Query examples:**
+
+```promql
+big_ben_response_total
+```
+
+→ Shows total responses by method/path/status.
+
+You can filter:
+
+```promql
+big_ben_response_total{method="GET", path="/events/find"}
+```
+
+To show response time:
+
+```promql
+big_ben_response_time_seconds_sum{method="GET", path="/events/find"}
+```
+
+To calculate **average latency**:
+
+```promql
+rate(big_ben_response_time_seconds_sum[5m]) / rate(big_ben_response_time_seconds_count[5m])
+```
+
+🧠 Visualization → “Time Series”
+🧩 Optional: Add multiple queries (200s, 404s, etc.) with different colors.
+
+---
+
+## 🧱 PANEL 2 — “Scheduled Events Panel”
+
+**Query:**
+
+```promql
+big_ben_event_scheduled_total
+```
+
+Group by tenant, mode, type:
+
+```promql
+sum(big_ben_event_scheduled_total) by (tenant, mode, type)
+```
+
+🧠 Visualization → “Table”
+Configure columns:
+| tenant | mode | type | Value(count) |
+
+This gives you the **update/create** totals for each tenant.
+
+---
+
+## 🧱 PANEL 3 — “Processed Events Panel”
+
+**Query:**
+
+```promql
+big_ben_event_processed_total
+```
+
+Group by tenant:
+
+```promql
+sum(big_ben_event_processed_total) by (tenant)
+```
+
+🧠 Visualization → “Bar chart” or “Stat”
+
+This shows which tenants processed how many events.
+
+---
+
+## 🧱 PANEL 4 — “Scheduled Failures”
+
+**Query:**
+
+```promql
+big_ben_event_scheduled_failure_total
+```
+
+🧠 Visualization → “Stat”
+Label → “Failed Scheduled Events”
+
+---
+
+## 🧱 PANEL 5 — “Failure Events by Tenant”
+
+**Query:**
+
+```promql
+sum(big_ben_event_scheduled_failure_total) by (tenant)
+```
+
+🧠 Visualization → “Table”
+
+This gives a per-tenant breakdown of failures.
+
+---
+
+## ⚡ STEP 3: Format and Arrange Panels
+
+* Create rows:
+
+  * **Row 1:** API Metrics
+  * **Row 2:** Scheduled Events
+  * **Row 3:** Processed Events
+  * **Row 4:** Failures
+
+* Resize panels to make dashboard clean and balanced.
+
+* Set auto-refresh: **every 10s or 30s** (top right corner).
+
+---
+
+## 🎯 STEP 4: Save Dashboard
+
+Give it a name, like
+👉 `Event Scheduler Metrics Dashboard`
+
+Click **Save** ✅
+
+---
+
+## 💾 BONUS (if you want automation)
+
+I can generate a **ready-made dashboard JSON** file that includes:
+
+* All 5 panels above
+* Proper PromQL queries
+* Nice layout (rows + sub-panels)
+* You just import it in Grafana → “Dashboards → Import → Upload JSON”
+
+---
+
+Would you like me to create that **Grafana dashboard JSON** for your setup (with your metrics like `big_ben_event_*`)?
+If yes, confirm 👇
+→ I’ll generate a JSON you can import directly and get this full view in seconds.
